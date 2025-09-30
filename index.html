@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHOOVO - Solana Payment Protocol</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            margin: 40px 0;
+            color: #00ff88;
+            text-shadow: 0 0 20px #00ff88;
+        }
+
+        .terminal-line {
+            margin: 20px 0;
+            color: #00ff88;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #00ff88;
+            animation: blink 1s infinite;
+            margin-left: 4px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .nav-menu {
+            border: 2px solid #00ff88;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .nav-menu a {
+            color: #00ff88;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .nav-menu a:hover {
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .terminal-window {
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            margin: 20px 0;
+            background: rgba(0, 20, 20, 0.6);
+        }
+
+        .window-header {
+            background: #001a1a;
+            padding: 8px 15px;
+            border-bottom: 1px solid #00ff88;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .control-btn.red { background: #ff5f56; }
+        .control-btn.yellow { background: #ffbd2e; }
+        .control-btn.green { background: #27c93f; }
+
+        .window-title {
+            color: #00ff88;
+            font-size: 12px;
+        }
+
+        .window-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .status-online {
+            color: #00ff88;
+        }
+
+        .status-balance {
+            color: #ffaa00;
+        }
+
+        .connect-wallet-btn {
+            background: transparent;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+
+        .connect-wallet-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .window-content {
+            padding: 20px;
+        }
+
+        .system-log {
+            margin-bottom: 10px;
+            font-size: 11px;
+            color: #006644;
+        }
+
+        .log-line {
+            margin: 5px 0;
+        }
+
+        .timestamp {
+            color: #004433;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .status-system { 
+            background: rgba(0, 255, 136, 0.2); 
+            color: #00ff88; 
+        }
+
+        .status-balance { 
+            background: rgba(255, 170, 0, 0.2); 
+            color: #ffaa00; 
+        }
+
+        .status-twitter { 
+            background: rgba(255, 68, 68, 0.2); 
+            color: #ff4444; 
+        }
+
+        .section-title {
+            color: #00ff88;
+            font-size: 16px;
+            margin: 30px 0 15px 0;
+            letter-spacing: 2px;
+        }
+
+        .section-title::before {
+            content: "> ";
+        }
+
+        .code-block {
+            background: rgba(0, 40, 40, 0.4);
+            border-left: 3px solid #00ff88;
+            padding: 15px 20px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .code-comment {
+            color: #006644;
+        }
+
+        .code-command {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            padding: 6px 12px;
+            display: inline-block;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-yellow {
+            color: #ffaa00;
+            font-weight: bold;
+        }
+
+        .highlight-red {
+            color: #ff4444;
+            font-weight: bold;
+        }
+
+        .highlight-cyan {
+            color: #00ddff;
+            font-weight: bold;
+        }
+
+        .step-label {
+            color: #00ddff;
+            font-weight: bold;
+        }
+
+        .status-item {
+            margin: 8px 0;
+            padding-left: 10px;
+        }
+
+        .status-label {
+            color: #ffaa00;
+        }
+
+        .status-warning {
+            color: #ff8800;
+        }
+
+        .status-info {
+            color: #00ddff;
+        }
+
+        .action-box {
+            border: 2px solid #00ff88;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+            background: rgba(0, 40, 40, 0.3);
+        }
+
+        .action-item {
+            margin: 15px 0;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .action-highlight {
+            color: #ffaa00;
+        }
+
+        .footer {
+            text-align: center;
+            margin: 40px 0 20px 0;
+            padding: 20px;
+            border-top: 1px solid #00ff88;
+            font-size: 11px;
+            color: #006644;
+        }
+
+        .footer a {
+            color: #00ff88;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .footer .separator {
+            color: #00ff88;
+        }
+
+        .footer .highlight {
+            color: #ff6644;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="logo">SHOOVO</div>
+        
+        <div class="terminal-line">
+            root@solana-bot:~$ INITIALIZING SHOOVO PAYMENT PROTOCOL...<span class="cursor"></span>
+        </div>
+
+        <div class="nav-menu">
+            <a href="#home">> HOME</a>
+            <a href="#send">> SEND</a>
+            <a href="#register">> REGISTER</a>
+            <a href="#transactions">> TRANSACTIONS</a>
+            <a href="#leaderboard">> LEADERBOARD</a>
+        </div>
+
+        <div class="terminal-window">
+            <div class="window-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="window-controls">
+                        <div class="control-btn red"></div>
+                        <div class="control-btn yellow"></div>
+                        <div class="control-btn green"></div>
+                    </div>
+                    <span class="window-title">SHOOVO_V2.1.0</span>
+                </div>
+                <div class="window-status">
+                    <span class="status-online">🟢 ONLINE</span>
+                    <span class="status-balance">💰 0.0000</span>
+                    <button class="connect-wallet-btn">CONNECT_WALLET</button>
+                </div>
+            </div>
+
+            <div class="window-content">
+                <div class="system-log">SYSTEM LOG</div>
+                
+                <div class="log-line">
+                    <span class="timestamp">[15:42:08]</span> <span class="status-badge status-system">SYSTEM</span> SHOOVO_V2.1.0 INITIALIZED
+                </div>
+                <div class="log-line">
+                    <span class="timestamp">[15:42:10]</span> <span class="status-badge status-balance">BALANCE</span> <span class="highlight-yellow">0.0000 SOL</span> <span class="highlight-yellow">AVAILABLE FOR TRANSACTIONS</span>
+                </div>
+                <div class="log-line">
+                    <span class="timestamp">[15:42:11]</span> <span class="status-badge status-twitter">TWITTER</span> MONITORING MENTIONS @shoovo
+                </div>
+
+                <div class="section-title">PROTOCOL USAGE</div>
+
+                <div class="code-block">
+                    <div class="system-log">SYSTEM LOG</div>
+                    <br>
+                    <div class="step-label">[STEP_01]</div><span class="highlight-cyan">TWEET_COMMAND_INTERFACE</span>
+                    <br><br>
+                    <div style="margin-left: 10px;">
+                        MENTION BOT WITH PAYMENT SYNTAX:
+                        <br><br>
+                        <div class="code-command">@shoovo send 0.5 SOL to @friend</div>
+                        <br>
+                        <div class="code-command">@shoovo send 1.25 to @alice</div>
+                        <br><br>
+                        root@solana-bot:~$ SUPPORTED_FORMATS: [@shoovo] [send] [AMOUNT] [SOL] [to] [@USER] <span class="cursor"></span>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="system-log">SYSTEM LOG</div>
+                    <br>
+                    <div class="step-label">[STEP_02]</div><span class="highlight-yellow">TRANSACTION_PROCESSING</span>
+                    <br><br>
+                    <div style="margin-left: 10px;">
+                        ✓<span class="code-comment">COMMAND_VALIDATION</span>
+                        <br>
+                        ✓<span class="code-comment">WALLET_LOOKUP</span>
+                        <br>
+                        ✓<span class="code-comment">BALANCE_VERIFICATION</span>
+                        <br>
+                        ✓<span class="code-comment">BLOCKCHAIN_EXECUTION</span>
+                        <br>
+                        ✓<span class="code-comment">TRANSACTION_CONFIRMATION</span>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="system-log">SYSTEM LOG</div>
+                    <br>
+                    <div class="step-label">[STEP_03]</div><span class="highlight-cyan">RESPONSE_PROTOCOL</span>
+                    <br><br>
+                    <div style="margin-left: 10px;">
+                        [<span class="highlight-cyan">SUCCESS</span>]<span class="code-comment">SOLSCAN_LINK + CONFIRMATION_MESSAGE</span>
+                        <br>
+                        [<span class="highlight-red">ERROR</span>]<span class="code-comment">DETAILED_ERROR_MESSAGE + TROUBLESHOOTING</span>
+                    </div>
+                </div>
+
+                <div class="section-title">SYSTEM STATUS</div>
+
+                <div class="code-block">
+                    <div class="system-log">SYSTEM LOG</div>
+                    <br>
+                    <div class="status-item">
+                        [<span class="status-warning">WARNING</span>]<span class="status-label">PAYMENT_SYSTEM_ACTIVE:</span> SOLANA BLOCKCHAIN NETWORK
+                    </div>
+                    <div class="status-item">
+                        [<span class="status-info">INFO</span>]<span class="code-comment">REGISTERED_WALLETS: NONE - USERS_MUST_REGISTER</span>
+                    </div>
+                    <div class="status-item">
+                        [<span class="status-info">INFO</span>]<span class="code-comment">TWITTER_SCAN_INTERVAL: 60_SECONDS</span>
+                    </div>
+                    <div class="status-item">
+                        [<span class="status-info">SECURITY</span>]<span class="code-comment">ALL_TRANSACTIONS_LOGGED + IDEMPOTENCY_ENABLED</span>
+                    </div>
+                    <div class="status-item">
+                        [<span class="status-warning">MONITOR</span>]<span class="code-comment">TRANSACTION_HISTORY: VIEW_LOGS</span>
+                    </div>
+                    <div class="status-item">
+                        [<span class="status-info">STATS</span>]<span class="code-comment">USER_RANKINGS: VIEW_LEADERBOARD</span>
+                    </div>
+                </div>
+
+                <div class="section-title">INITIATE PAYMENT SEQUENCE</div>
+
+                <div class="terminal-line" style="margin: 20px 0;">
+                    root@solana-bot:~$ READY_FOR_COMMANDS | AWAITING_TWITTER_MENTIONS <span class="cursor"></span>
+                </div>
+
+                <div class="action-box">
+                    <div class="action-item">
+                        EXECUTE PAYMENT COMMAND VIA TWITTER MENTION
+                    </div>
+                    <div class="action-item">
+                        MONITOR REAL-TIME TRANSACTION LOGS
+                    </div>
+                    <div class="action-item action-highlight">
+                        ACCESS ADVANCED TERMINAL INTERFACE
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            [shoovo] SOLANA PAYMENT PROTOCOL | <span class="separator">|</span> TWITTER INTEGRATION | <span class="separator">|</span> <span class="highlight">BLOCKCHAIN NETWORK</span> | <span class="separator">|</span> @JUSTSHOOVO
+        </div>
+    </div>
+
+    <script>
+        // Create starfield
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 50; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Add smooth scroll for navigation
+        document.querySelectorAll('.nav-menu a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>
